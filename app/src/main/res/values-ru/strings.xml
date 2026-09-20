@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lighty</string>
+    <string name="controls_service_name">Управление Lighty</string>
+    <string name="controls_strip_title">Светодиодная лента</string>
+    <string name="controls_status_on">Вкл</string>
+    <string name="controls_status_off">Выкл</string>
+    <string name="widget_name">Управление Lighty</string>
+    <string name="widget_description">Быстрое включение, яркость и цвета для вашей ленты</string>
+    <string name="widget_status_on">Вкл • %d%%</string>
+    <string name="widget_status_off">Выкл</string>
+    <string name="widget_status_connecting">Подключение…</string>
+    <string name="widget_status_offline">Офлайн</string>
+    <string name="widget_status_unbound">Нажмите для настройки</string>
+    <string name="widget_turn_on">Включить</string>
+    <string name="widget_turn_off">Выключить</string>
+    <string name="widget_brightness_up">Увеличить яркость</string>
+    <string name="widget_brightness_down">Уменьшить яркость</string>
+</resources>

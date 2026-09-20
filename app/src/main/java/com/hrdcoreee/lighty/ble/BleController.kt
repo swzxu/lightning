@@ -70,14 +70,27 @@ class BleController(context: Context) {
         synchronized(found) { emitDevices() }
     }
 
-    // Names used by ELK-BLEDOM and the many clones built on the same chipset.
-    private val elkNamePattern = Regex(
-        "ELK|BLEDOM|LEDBLE|LED.?BLE|LEDNET|MELK|TRIONES|SP[0-9]{2,3}|ISP|BLE.?LED|KS[0-9]",
+    // Incompatible devices to completely ignore (e.g. Magic Home / Zengge LEDnet Wi-Fi/BLE controllers)
+    private val ignoredNamePattern = Regex(
+        "^LEDnet|LED_net|MagicHome|ZJ-BLE",
         RegexOption.IGNORE_CASE
     )
 
-    private fun isElkLike(name: String?, advertisesElkService: Boolean): Boolean =
-        advertisesElkService || (name != null && elkNamePattern.containsMatchIn(name))
+    // Strictly verified names for ELK-BLEDOM controllers and genuine clones
+    private val elkNamePattern = Regex(
+        """^(ELK[-_\s]?BLEDOM|BLEDOM|ELK[-_\s]?BLE|MELK[-_\s]?BLEDOM|MELK|ELK[-_\s]?(BULB|LAMP))""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun isIgnored(name: String?): Boolean {
+        if (name == null) return false
+        return ignoredNamePattern.containsMatchIn(name)
+    }
+
+    private fun isElkLike(name: String?, advertisesElkService: Boolean): Boolean {
+        if (isIgnored(name)) return false
+        return advertisesElkService || (name != null && elkNamePattern.containsMatchIn(name))
+    }
 
     private fun emitDevices() {
         val all = found.values
@@ -91,6 +104,17 @@ class BleController(context: Context) {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val record = result.scanRecord
             val name = record?.deviceName ?: runCatching { result.device.name }.getOrNull()
+
+            // Completely filter out blacklisted / incompatible devices like LEDnet
+            if (isIgnored(name)) {
+                synchronized(found) {
+                    if (found.remove(result.device.address) != null) {
+                        emitDevices()
+                    }
+                }
+                return
+            }
+
             val serviceUuids = record?.serviceUuids
             val advertisesElkService =
                 serviceUuids?.any { it.uuid == ElkProtocol.SERVICE_UUID } == true

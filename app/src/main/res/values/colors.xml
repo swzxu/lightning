@@ -7,4 +7,14 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Material 3 Widget Colors (Light) -->
+    <color name="widget_surface">#F5F3F7</color>
+    <color name="widget_surface_container">#EAE6EE</color>
+    <color name="widget_surface_container_high">#DFDAE4</color>
+    <color name="widget_on_surface">#1D1B20</color>
+    <color name="widget_on_surface_variant">#49454F</color>
+    <color name="widget_primary">#6750A4</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+    <color name="widget_outline">#79747E</color>
 </resources>

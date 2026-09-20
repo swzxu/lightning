@@ -1,6 +1,8 @@
 package com.hrdcoreee.lighty.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -21,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.hrdcoreee.lighty.ui.theme.LocalMaterial1Mode
 
 /**
  * Full HSV color picker.
@@ -39,6 +43,7 @@ fun HsvColorPicker(
     onHueChange: (Float) -> Unit,
     onSaturationValueChange: (saturation: Float, value: Float) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Column(
         modifier = modifier,
@@ -48,6 +53,7 @@ fun HsvColorPicker(
             hue = hue,
             saturation = saturation,
             value = value,
+            enabled = enabled,
             onChange = onSaturationValueChange,
             modifier = Modifier
                 .fillMaxWidth()
@@ -55,6 +61,7 @@ fun HsvColorPicker(
         )
         HueBar(
             hue = hue,
+            enabled = enabled,
             onHueChange = onHueChange,
             modifier = Modifier
                 .fillMaxWidth()
@@ -68,6 +75,7 @@ private fun SaturationValuePanel(
     hue: Float,
     saturation: Float,
     value: Float,
+    enabled: Boolean,
     onChange: (saturation: Float, value: Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,9 +83,8 @@ private fun SaturationValuePanel(
     // pointerInput(Unit) never restarts.
     val currentOnChange by rememberUpdatedState(onChange)
 
-    Canvas(
-        modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
+    val gestureModifier = if (enabled) {
+        Modifier
             .pointerInput(Unit) {
                 fun report(x: Float, y: Float) = currentOnChange(
                     (x / size.width).coerceIn(0f, 1f),
@@ -97,6 +104,19 @@ private fun SaturationValuePanel(
                     report(change.position.x, change.position.y)
                 }
             }
+    } else Modifier
+
+    val isMaterial1 = LocalMaterial1Mode.current
+    val panelShape = if (isMaterial1) RoundedCornerShape(2.dp) else RoundedCornerShape(24.dp)
+
+    Canvas(
+        modifier = modifier
+            .clip(panelShape)
+            .border(
+                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (enabled) 0.4f else 0.15f)),
+                shape = panelShape
+            )
+            .then(gestureModifier)
     ) {
         val hueColor = Color.hsv(hue, 1f, 1f)
         // Saturation left→right, value top→bottom.
@@ -112,15 +132,17 @@ private fun SaturationValuePanel(
 @Composable
 private fun HueBar(
     hue: Float,
+    enabled: Boolean,
     onHueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isMaterial1 = LocalMaterial1Mode.current
+    val barShape = if (isMaterial1) RoundedCornerShape(2.dp) else RoundedCornerShape(18.dp)
     val currentOnHueChange by rememberUpdatedState(onHueChange)
     val hueColors = hueSpectrum()
 
-    Canvas(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+    val gestureModifier = if (enabled) {
+        Modifier
             .pointerInput(Unit) {
                 fun report(x: Float) = currentOnHueChange((x / size.width).coerceIn(0f, 1f) * 360f)
                 detectTapGestures { pos -> report(pos.x) }
@@ -134,6 +156,16 @@ private fun HueBar(
                     report(change.position.x)
                 }
             }
+    } else Modifier
+
+    Canvas(
+        modifier = modifier
+            .clip(barShape)
+            .border(
+                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (enabled) 0.4f else 0.15f)),
+                shape = barShape
+            )
+            .then(gestureModifier)
     ) {
         drawRect(Brush.horizontalGradient(hueColors))
         val cx = (hue / 360f * size.width).coerceIn(0f, size.width)

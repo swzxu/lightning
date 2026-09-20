@@ -69,7 +69,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: MainViewModel = viewModel()
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-            LightyTheme(themeMode = themeMode) {
+            val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
+            val palette by viewModel.palette.collectAsStateWithLifecycle()
+            val material1Enabled by viewModel.material1Enabled.collectAsStateWithLifecycle()
+            LightyTheme(
+                themeMode = themeMode,
+                dynamicColor = dynamicColor,
+                palette = palette,
+                material1Enabled = material1Enabled
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -78,6 +86,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        com.hrdcoreee.lighty.ble.LightyBleManager.getInstance(this).setForeground(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        com.hrdcoreee.lighty.ble.LightyBleManager.getInstance(this).setForeground(false)
     }
 }
 
@@ -129,6 +147,9 @@ private fun LightyApp(viewModel: MainViewModel = viewModel()) {
         val scanning by viewModel.scanning.collectAsStateWithLifecycle()
         val showAllDevices by viewModel.showAllDevices.collectAsStateWithLifecycle()
         val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+        val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
+        val palette by viewModel.palette.collectAsStateWithLifecycle()
+        val material1Enabled by viewModel.material1Enabled.collectAsStateWithLifecycle()
         val isOn by viewModel.isOn.collectAsStateWithLifecycle()
         val color by viewModel.color.collectAsStateWithLifecycle()
         val hue by viewModel.hue.collectAsStateWithLifecycle()
@@ -214,11 +235,15 @@ private fun LightyApp(viewModel: MainViewModel = viewModel()) {
                 Screen.SETTINGS -> SettingsScreen(
                     language = language,
                     themeMode = themeMode,
+                    dynamicColor = dynamicColor,
+                    palette = palette,
                     showAllDevices = showAllDevices,
                     boundDeviceName = boundDevice?.name ?: boundDevice?.address,
                     onBack = { showSettings = false },
                     onLanguageChange = viewModel::setLanguage,
                     onThemeChange = viewModel::setThemeMode,
+                    onDynamicColorChange = viewModel::setDynamicColor,
+                    onPaletteChange = viewModel::setThemePalette,
                     onShowAllChange = viewModel::setShowAllDevices,
                     onUnbind = {
                         showSettings = false
@@ -226,6 +251,8 @@ private fun LightyApp(viewModel: MainViewModel = viewModel()) {
                     },
                     checkingUpdate = checkingUpdate,
                     onCheckUpdates = { viewModel.checkForUpdates(silent = false) },
+                    material1Enabled = material1Enabled,
+                    onMaterial1Change = viewModel::setMaterial1Enabled,
                 )
 
                 Screen.SCAN -> ScanScreen(

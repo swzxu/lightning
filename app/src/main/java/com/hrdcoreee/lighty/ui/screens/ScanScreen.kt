@@ -22,14 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BluetoothDisabled
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Stop
+import com.hrdcoreee.lighty.ui.components.AppIcons
+import com.hrdcoreee.lighty.ui.theme.appCardShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -48,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import com.hrdcoreee.lighty.ui.theme.LocalMaterial1Mode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -75,40 +72,89 @@ fun ScanScreen(
     val s = LocalStrings.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 
+    val isMaterial1 = LocalMaterial1Mode.current
+
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = if (isMaterial1) modifier else modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            androidx.compose.material3.LargeTopAppBar(
-                title = {
-                    Column {
-                        Text("Lighty", fontWeight = FontWeight.Bold)
-                        Text(
-                            s.scanSubtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Rounded.Settings, contentDescription = s.settingsCd)
-                    }
-                },
-                scrollBehavior = scrollBehavior
-            )
+            if (isMaterial1) {
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text("Lighty", fontWeight = FontWeight.Medium, color = Color.White)
+                            Text(
+                                s.scanSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(AppIcons.Settings, contentDescription = s.settingsCd, tint = Color.White)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    ),
+                    modifier = Modifier.shadow(4.dp)
+                )
+            } else {
+                androidx.compose.material3.LargeTopAppBar(
+                    title = {
+                        Column {
+                            Text("Lighty", fontWeight = FontWeight.Bold)
+                            Text(
+                                s.scanSubtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(AppIcons.Settings, contentDescription = s.settingsCd)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                    ),
+                    scrollBehavior = scrollBehavior
+                )
+            }
         },
         floatingActionButton = {
+            val fabText = if (scanning) s.stopScan else s.scan
             ExtendedFloatingActionButton(
                 onClick = onToggleScan,
                 icon = {
-                    if (scanning) Icon(Icons.Rounded.Stop, contentDescription = null)
-                    else Icon(Icons.AutoMirrored.Rounded.BluetoothSearching, contentDescription = null)
+                    if (scanning) Icon(AppIcons.Stop, contentDescription = null)
+                    else Icon(AppIcons.BluetoothSearching, contentDescription = null)
                 },
-                text = { Text(if (scanning) s.stopScan else s.scan) },
-                containerColor = if (scanning) MaterialTheme.colorScheme.tertiaryContainer
-                else MaterialTheme.colorScheme.primaryContainer,
-                contentColor = if (scanning) MaterialTheme.colorScheme.onTertiaryContainer
+                text = {
+                    Text(
+                        if (isMaterial1) fabText.uppercase() else fabText,
+                        fontWeight = if (isMaterial1) FontWeight.Bold else FontWeight.SemiBold
+                    )
+                },
+                shape = if (isMaterial1) CircleShape else RoundedCornerShape(20.dp),
+                containerColor = if (isMaterial1) {
+                    if (scanning) Color(0xFFFF1744) else MaterialTheme.colorScheme.secondary
+                } else {
+                    if (scanning) MaterialTheme.colorScheme.tertiaryContainer
+                    else MaterialTheme.colorScheme.primaryContainer
+                },
+                contentColor = if (isMaterial1) Color.White
+                else if (scanning) MaterialTheme.colorScheme.onTertiaryContainer
                 else MaterialTheme.colorScheme.onPrimaryContainer,
+                elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
+                    defaultElevation = if (isMaterial1) 6.dp else 3.dp,
+                    pressedElevation = if (isMaterial1) 12.dp else 6.dp
+                )
             )
         }
     ) { innerPadding ->
@@ -161,14 +207,14 @@ private fun ScanStatusRow(scanning: Boolean, count: Int) {
                 label = "scale"
             )
             Icon(
-                Icons.AutoMirrored.Rounded.BluetoothSearching,
+                AppIcons.BluetoothSearching,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.scale(scale).size(20.dp)
             )
         } else {
             Icon(
-                Icons.Rounded.Bluetooth,
+                AppIcons.Bluetooth,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
@@ -193,14 +239,18 @@ private fun DeviceCard(
     connecting: Boolean,
     onClick: () -> Unit,
 ) {
+    val isMaterial1 = LocalMaterial1Mode.current
     val highlighted = device.isElk
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        color = if (highlighted) MaterialTheme.colorScheme.primaryContainer
+        shape = appCardShape(24.dp),
+        color = if (isMaterial1) Color.White
+        else if (highlighted) MaterialTheme.colorScheme.primaryContainer
         else MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer
+        contentColor = if (isMaterial1) Color(0xFF212121)
+        else if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer
         else MaterialTheme.colorScheme.onSurface,
+        shadowElevation = if (isMaterial1) 2.dp else 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -212,16 +262,26 @@ private fun DeviceCard(
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(
-                        if (highlighted) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceContainerHighest
+                        if (isMaterial1) {
+                            if (highlighted) MaterialTheme.colorScheme.primary else Color(0xFFEEEEEE)
+                        } else if (highlighted) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        }
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (highlighted) Icons.Rounded.Lightbulb else Icons.Rounded.Bluetooth,
+                    imageVector = if (highlighted) AppIcons.Lightbulb else AppIcons.Bluetooth,
                     contentDescription = null,
-                    tint = if (highlighted) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (isMaterial1) {
+                        if (highlighted) Color.White else Color(0xFF757575)
+                    } else if (highlighted) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
             }
             Spacer(Modifier.width(16.dp))
@@ -237,7 +297,8 @@ private fun DeviceCard(
                 Text(
                     text = device.address,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    color = if (isMaterial1) Color(0xFF757575)
+                    else if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                     else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (highlighted) {
@@ -264,9 +325,9 @@ private fun DeviceCard(
                 }
                 Spacer(Modifier.width(4.dp))
                 Icon(
-                    Icons.Rounded.ChevronRight,
+                    AppIcons.ChevronRight,
                     contentDescription = null,
-                    tint = LocalContentColorSafe().copy(alpha = 0.6f)
+                    tint = LocalContentColorSafe().copy(alpha = 0.4f)
                 )
             }
         }
@@ -279,10 +340,11 @@ private fun LocalContentColorSafe(): Color =
 
 @Composable
 private fun ElkBadge() {
+    val isMaterial1 = LocalMaterial1Mode.current
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary
+        shape = appCardShape(8.dp),
+        color = if (isMaterial1) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+        contentColor = Color.White
     ) {
         Text(
             "ELK-BLEDOM",
@@ -299,13 +361,16 @@ private fun SignalBars(level: Int) {
         val active = MaterialTheme.colorScheme.primary
         val inactive = LocalContentColorSafe().copy(alpha = 0.2f)
         for (i in 0 until 4) {
+            val barHeight = 4.dp + (i * 3.5).dp
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 1.dp)
-                    .width(4.dp)
-                    .height((6 + i * 4).dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(if (i < level) active else inactive)
+                    .width(3.5.dp)
+                    .height(barHeight)
+                    .padding(horizontal = 0.5.dp)
+                    .background(
+                        if (i <= level) active else inactive,
+                        RoundedCornerShape(1.dp)
+                    )
             )
         }
     }
@@ -314,24 +379,34 @@ private fun SignalBars(level: Int) {
 @Composable
 private fun BluetoothOffBanner(onEnableBluetooth: () -> Unit) {
     val s = LocalStrings.current
+    val isMaterial1 = LocalMaterial1Mode.current
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = appCardShape(24.dp),
+        color = if (isMaterial1) Color(0xFFFFEBEE) else MaterialTheme.colorScheme.errorContainer,
+        contentColor = if (isMaterial1) Color(0xFFC62828) else MaterialTheme.colorScheme.onErrorContainer,
+        shadowElevation = if (isMaterial1) 2.dp else 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Rounded.BluetoothDisabled, contentDescription = null)
-            Spacer(Modifier.width(12.dp))
+            Icon(AppIcons.BluetoothDisabled, contentDescription = null)
+            Spacer(Modifier.width(16.dp))
             Text(
                 s.bluetoothOff,
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f)
             )
-            Button(onClick = onEnableBluetooth) { Text(s.enable) }
+            Button(
+                onClick = onEnableBluetooth,
+                shape = appCardShape(20.dp),
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(
+                    defaultElevation = if (isMaterial1) 2.dp else 0.dp
+                )
+            ) {
+                Text(if (isMaterial1) s.enable.uppercase() else s.enable)
+            }
         }
     }
 }
@@ -339,6 +414,7 @@ private fun BluetoothOffBanner(onEnableBluetooth: () -> Unit) {
 @Composable
 private fun EmptyState(scanning: Boolean) {
     val s = LocalStrings.current
+    val isMaterial1 = LocalMaterial1Mode.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -349,18 +425,21 @@ private fun EmptyState(scanning: Boolean) {
             modifier = Modifier
                 .size(96.dp)
                 .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.colorScheme.secondaryContainer
+                .then(
+                    if (isMaterial1) Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                    else Modifier.background(
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primaryContainer,
+                                MaterialTheme.colorScheme.secondaryContainer
+                            )
                         )
                     )
                 ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.AutoMirrored.Rounded.BluetoothSearching,
+                AppIcons.BluetoothSearching,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(44.dp)

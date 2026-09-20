@@ -60,6 +60,32 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Android 11+ (API 30+) Device Controls (Lock screen / Quick Settings) -->
+        <service
+            android:name=".controls.LightyControlsProviderService"
+            android:exported="true"
+            android:label="@string/controls_service_name"
+            android:permission="android.permission.BIND_CONTROLS">
+            <intent-filter>
+                <action android:name="android.service.controls.ControlsProviderService" />
+            </intent-filter>
+        </service>
+
+        <!-- Material 3 Home Screen Widget -->
+        <receiver
+            android:name=".widget.LightyWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.hrdcoreee.lighty.widget.ACTION_TOGGLE_POWER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lighty_info" />
+        </receiver>
     </application>
 
 </manifest>
